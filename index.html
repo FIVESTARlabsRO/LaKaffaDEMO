@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>La Kaffa - FIVESTARlabs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400;1,600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --cream:    #FDFCFA;
+      --warm:     #F5EFE4;
+      --warmer:   #EDE3D4;
+      --amber:    #C4914A;
+      --amber-lt: #D9AA6A;
+      --espresso: #1C1510;
+      --brown:    #4A3728;
+      --muted:    #9A8A7A;
+      --border:   rgba(196,145,74,0.18);
+    }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { font-family:'Jost',sans-serif; background:var(--cream); color:var(--espresso); overflow-x:hidden; }
+
+    /* ── DEMO TOP BAR ── */
+    .demo-topbar {
+      background:var(--espresso);
+      padding:10px 48px;
+      display:flex; align-items:center; justify-content:space-between;
+      position:sticky; top:0; z-index:1000;
+      border-bottom:1px solid rgba(196,145,74,0.25);
+    }
+    .demo-topbar-left {
+      display:flex; align-items:center; gap:14px;
+    }
+    .demo-dot {
+      width:8px; height:8px; border-radius:50%;
+      background:var(--amber); flex-shrink:0;
+    }
+    .demo-topbar-text {
+      font-size:11px; font-weight:500; letter-spacing:0.14em;
+      text-transform:uppercase; color:rgba(255,255,255,0.55);
+    }
+    .demo-topbar-text strong { color:var(--amber-lt); }
+    .demo-topbar-right {
+      font-size:11px; font-weight:600; letter-spacing:0.14em;
+      text-transform:uppercase; color:var(--amber-lt);
+    }
+
+    /* ── NAV ── */
+    nav {
+      display:grid; grid-template-columns:1fr auto 1fr;
+      align-items:center; padding:24px 48px;
+      background:transparent;
+      position:absolute; top:44px; left:0; right:0; z-index:100;
+    }
+    .nav-links-left { display:flex; gap:32px; }
+    .nav-links-right { display:flex; gap:32px; justify-content:flex-end; }
+    .nav-links-left span, .nav-links-right span {
+      font-size:11px; font-weight:400; letter-spacing:0.18em;
+      text-transform:uppercase; color:rgba(255,255,255,0.7);
+    }
+    .nav-logo {
+      font-family:'Cormorant Garamond',serif;
+      font-size:20px; font-weight:400; font-style:italic;
+      color:#FFFFFF; text-align:center; letter-spacing:0.04em;
+    }
+    .nav-logo span { color:var(--amber-lt); }
+
+    /* ── HERO ── */
+    #hero {
+      position:relative; height:100vh; min-height:680px;
+      overflow:hidden;
+      background-image:url('images/hero.jpg');
+      background-size:cover; background-position:center;
+      background-color:var(--warmer);
+    }
+    #hero::after {
+      content:''; position:absolute; inset:0;
+      background:linear-gradient(
+        to top,
+        rgba(15,10,6,0.82) 0%,
+        rgba(15,10,6,0.55) 30%,
+        rgba(15,10,6,0.18) 60%,
+        rgba(15,10,6,0.04) 80%,
+        transparent 100%
+      );
+    }
+    .hero-content {
+      position:absolute; bottom:72px; left:64px; z-index:2;
+    }
+    .hero-label {
+      font-size:10px; font-weight:500; letter-spacing:0.28em;
+      text-transform:uppercase; color:var(--amber-lt);
+      margin-bottom:16px; display:block;
+      opacity:0; animation:slideRight .8s ease .3s forwards;
+    }
+    .hero-title {
+      font-family:'Cormorant Garamond',serif;
+      font-size:clamp(72px,11vw,130px);
+      font-weight:300; font-style:italic;
+      color:#FFFFFF; line-height:0.9;
+      letter-spacing:-0.02em;
+      opacity:0; animation:slideRight 1s ease .5s forwards;
+    }
+    .hero-title em {
+      font-style:normal; font-weight:400;
+      color:var(--amber-lt); display:block;
+    }
+    .hero-address {
+      font-size:11px; font-weight:400; letter-spacing:0.2em;
+      text-transform:uppercase; color:rgba(255,255,255,0.55);
+      margin-top:20px; display:block;
+      opacity:0; animation:slideRight .8s ease .8s forwards;
+    }
+    .hero-scroll {
+      position:absolute; right:48px; bottom:72px; z-index:2;
+      display:flex; flex-direction:column; align-items:center; gap:10px;
+      opacity:0; animation:fadeIn .8s ease 1.2s forwards;
+    }
+    .hero-scroll span {
+      font-size:9px; font-weight:500; letter-spacing:0.22em;
+      text-transform:uppercase; color:rgba(255,255,255,0.35);
+      writing-mode:vertical-rl;
+    }
+    .hero-scroll-line {
+      width:1px; height:60px;
+      background:linear-gradient(to bottom, var(--amber), transparent);
+      animation:scrollPulse 2s ease-in-out infinite;
+    }
+
+    /* ── SECTION VISION NOTE ── */
+    .vision-note {
+      background:var(--espresso);
+      padding:28px 64px;
+      display:flex; align-items:center; gap:20px;
+      border-bottom:1px solid rgba(196,145,74,0.15);
+    }
+    .vision-note-icon {
+      width:32px; height:32px; border-radius:50%;
+      background:rgba(196,145,74,0.15);
+      border:1px solid rgba(196,145,74,0.3);
+      display:flex; align-items:center; justify-content:center;
+      flex-shrink:0; font-size:14px;
+    }
+    .vision-note-label {
+      font-size:9px; font-weight:600; letter-spacing:0.2em;
+      text-transform:uppercase; color:var(--amber); margin-bottom:4px;
+    }
+    .vision-note-text {
+      font-size:13px; font-weight:300; color:rgba(255,255,255,0.6);
+      line-height:1.6;
+    }
+    .vision-note-text strong { color:rgba(255,255,255,0.9); font-weight:500; }
+
+    /* ── MARQUEE ── */
+    .marquee-strip {
+      background:var(--espresso); padding:14px 0; overflow:hidden;
+    }
+    .marquee-track {
+      display:flex; animation:marquee 20s linear infinite; white-space:nowrap;
+    }
+    .marquee-track span {
+      font-family:'Cormorant Garamond',serif;
+      font-size:15px; font-style:italic; font-weight:300;
+      color:rgba(253,252,250,0.5); padding:0 28px;
+    }
+    .marquee-track span.dot { color:var(--amber); padding:0 6px; font-style:normal; }
+
+    /* ── SHARED ── */
+    .section-label {
+      display:flex; align-items:center; gap:12px; margin-bottom:12px;
+    }
+    .section-label-line { width:28px; height:1px; background:var(--amber); }
+    .section-label-text {
+      font-size:10px; font-weight:600; color:var(--amber);
+      letter-spacing:0.22em; text-transform:uppercase;
+    }
+    .section-title-light {
+      font-family:'Cormorant Garamond',serif;
+      font-size:clamp(34px,4vw,50px); font-weight:300; font-style:italic;
+      color:var(--espresso); line-height:1.1; margin-bottom:16px;
+    }
+    .section-title-dark {
+      font-family:'Cormorant Garamond',serif;
+      font-size:clamp(34px,4vw,50px); font-weight:300; font-style:italic;
+      color:var(--cream); line-height:1.1; margin-bottom:16px;
+    }
+    .body-text { font-size:15px; font-weight:300; color:var(--brown); line-height:1.9; }
+    .body-text-dark { font-size:15px; font-weight:300; color:rgba(255,255,255,0.6); line-height:1.9; }
+
+    /* ── INTRO SECTION ── */
+    #intro { background:var(--cream); padding:100px 64px; }
+    .intro-grid {
+      display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:center;
+      max-width:1200px; margin:0 auto;
+    }
+    .intro-text-block {}
+    .intro-body { font-size:15px; font-weight:300; color:var(--brown); line-height:1.9; margin-bottom:20px; }
+    .intro-highlight {
+      margin-top:32px; padding:24px 28px;
+      border-left:2px solid var(--amber);
+      background:var(--warm);
+    }
+    .intro-highlight p {
+      font-size:14px; font-weight:300; color:var(--brown); line-height:1.75; font-style:italic;
+    }
+    .intro-right { position:relative; height:520px; }
+    .intro-img-main {
+      position:absolute; top:0; right:0; width:82%; height:88%;
+      background:var(--warmer);
+      background-image:url('images/hero.jpg');
+      background-size:cover; background-position:top center;
+      overflow:hidden;
+    }
+    .intro-img-accent {
+      position:absolute; bottom:0; left:0; width:46%; height:44%;
+      background:var(--warmer); border:6px solid var(--cream);
+      display:flex; align-items:center; justify-content:center;
+    }
+    .intro-img-accent-placeholder {
+      font-size:10px; font-weight:500; letter-spacing:0.14em;
+      text-transform:uppercase; color:var(--muted); text-align:center; padding:12px;
+    }
+    .intro-tag {
+      position:absolute; bottom:48px; right:0;
+      background:var(--cream); padding:12px 18px;
+      font-size:10px; font-weight:600; letter-spacing:0.16em;
+      text-transform:uppercase; color:var(--espresso);
+      border-left:2px solid var(--amber);
+    }
+
+    /* ── RHYTHM SECTION ── */
+    #rhythm { background:var(--warm); }
+    .rhythm-grid {
+      display:grid; grid-template-columns:repeat(3,1fr);
+    }
+    .rhythm-panel {
+      padding:72px 48px; border-right:1px solid var(--border);
+      position:relative; overflow:hidden; transition:background .4s;
+    }
+    .rhythm-panel:last-child { border-right:none; }
+    .rhythm-panel:hover { background:var(--warmer); }
+    .rhythm-bg-num {
+      font-family:'Cormorant Garamond',serif;
+      font-size:120px; font-weight:300;
+      color:rgba(196,145,74,0.07);
+      position:absolute; top:-10px; right:16px;
+      line-height:1; pointer-events:none; user-select:none;
+    }
+    .rhythm-time {
+      font-size:10px; font-weight:500; letter-spacing:0.22em;
+      text-transform:uppercase; color:var(--amber); margin-bottom:20px;
+    }
+    .rhythm-title {
+      font-family:'Cormorant Garamond',serif;
+      font-size:28px; font-weight:400; font-style:italic;
+      color:var(--espresso); margin-bottom:14px; line-height:1.15;
+    }
+    .rhythm-desc {
+      font-size:14px; font-weight:300; color:var(--brown); line-height:1.8;
+    }
+
+    /* ── MENU TEASER ── */
+    #menu { background:var(--espresso); padding:100px 64px; }
+    .menu-inner { max-width:1200px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:start; }
+    .menu-categories { margin-top:36px; }
+    .menu-cat-row {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:18px 0; border-bottom:1px solid rgba(253,252,250,0.07);
+    }
+    .menu-cat-name {
+      font-family:'Cormorant Garamond',serif;
+      font-size:22px; font-weight:400; color:var(--cream);
+    }
+    .menu-cat-arrow { color:rgba(253,252,250,0.2); font-size:14px; }
+    .menu-sample { margin-top:40px; }
+    .menu-sample-title {
+      font-size:10px; font-weight:600; letter-spacing:0.2em;
+      text-transform:uppercase; color:var(--amber); margin-bottom:20px;
+    }
+    .menu-item-row {
+      display:flex; justify-content:space-between; align-items:baseline;
+      padding:14px 0; border-bottom:1px solid rgba(253,252,250,0.05);
+    }
+    .menu-item-name {
+      font-family:'Cormorant Garamond',serif;
+      font-size:18px; font-weight:400; color:var(--cream);
+    }
+    .menu-item-desc {
+      font-size:12px; font-weight:300; color:rgba(255,255,255,0.4);
+      margin-top:3px; line-height:1.5;
+    }
+    .menu-item-price {
+      font-family:'Cormorant Garamond',serif;
+      font-size:16px; color:var(--amber-lt); flex-shrink:0; margin-left:16px;
+    }
+    .menu-right-img {
+      height:440px;
+      background:var(--brown);
+      background-image:url('images/hero.jpg');
+      background-size:cover; background-position:center;
+      position:relative;
+    }
+    .menu-right-label {
+      position:absolute; bottom:0; left:0;
+      background:var(--amber); padding:10px 18px;
+      font-size:10px; font-weight:600; letter-spacing:0.16em;
+      text-transform:uppercase; color:var(--espresso);
+    }
+
+    /* ── GALLERY TEASER ── */
+    #gallery { background:var(--cream); padding:100px 64px; }
+    .gallery-header {
+      display:flex; justify-content:space-between; align-items:flex-end;
+      margin-bottom:48px; max-width:1200px; margin-left:auto; margin-right:auto;
+    }
+    .gallery-grid {
+      display:grid;
+      grid-template-columns:repeat(12,1fr);
+      gap:10px;
+      max-width:1200px; margin:0 auto;
+    }
+    .gallery-cell {
+      overflow:hidden; background:var(--warmer);
+      display:flex; align-items:center; justify-content:center;
+      position:relative;
+    }
+    .gallery-cell-placeholder {
+      font-size:9px; font-weight:500; letter-spacing:0.14em;
+      text-transform:uppercase; color:var(--muted); text-align:center; padding:12px;
+    }
+    .gc-1 { grid-column:1/5; aspect-ratio:4/5; }
+    .gc-2 { grid-column:5/8; aspect-ratio:4/3; }
+    .gc-3 { grid-column:8/13; aspect-ratio:4/3; }
+    .gc-4 { grid-column:5/9; aspect-ratio:4/3; }
+    .gc-5 { grid-column:9/13; aspect-ratio:1; }
+    .gallery-note {
+      max-width:1200px; margin:24px auto 0;
+      font-size:13px; font-weight:300; color:var(--muted);
+      font-style:italic; text-align:center;
+    }
+
+    /* ── CONTACT TEASER ── */
+    #contact-teaser { background:var(--warm); padding:0; }
+    .contact-split { display:grid; grid-template-columns:1fr 1fr; }
+    .contact-info-side {
+      padding:80px 64px;
+      display:flex; flex-direction:column; justify-content:center; gap:28px;
+    }
+    .contact-detail-label {
+      font-size:9px; font-weight:600; letter-spacing:0.2em;
+      text-transform:uppercase; color:var(--muted); margin-bottom:5px;
+    }
+    .contact-detail-value {
+      font-family:'Cormorant Garamond',serif;
+      font-size:22px; font-weight:400; color:var(--espresso);
+    }
+    .contact-detail-value a {
+      color:var(--espresso); text-decoration:none;
+      border-bottom:1px solid var(--border); transition:color .3s;
+    }
+    .contact-detail-value a:hover { color:var(--amber); }
+    .contact-phone {
+      font-family:'Cormorant Garamond',serif;
+      font-size:36px; font-weight:400; color:var(--amber);
+      text-decoration:none; display:block; transition:color .3s;
+    }
+    .contact-phone:hover { color:var(--espresso); }
+    .contact-map-side {
+      background:var(--warmer); min-height:400px;
+    }
+    .contact-map-side iframe {
+      width:100%; height:100%; min-height:400px; border:0; display:block;
+      filter:sepia(10%) saturate(0.9);
+    }
+
+    /* ── FINAL CTA ── */
+    #cta {
+      background:var(--espresso); padding:100px 64px; text-align:center;
+      position:relative; overflow:hidden;
+    }
+    #cta::before {
+      content:''; position:absolute; inset:0;
+      background:radial-gradient(ellipse at 50% 50%, rgba(196,145,74,0.07) 0%, transparent 65%);
+      pointer-events:none;
+    }
+    .cta-inner { max-width:680px; margin:0 auto; position:relative; z-index:1; }
+    .cta-title {
+      font-family:'Cormorant Garamond',serif;
+      font-size:clamp(36px,5vw,60px); font-weight:300; font-style:italic;
+      color:var(--cream); line-height:1.1; margin-bottom:20px;
+    }
+    .cta-title em { color:var(--amber-lt); font-style:normal; }
+    .cta-sub {
+      font-size:15px; font-weight:300; color:rgba(255,255,255,0.55);
+      line-height:1.85; margin-bottom:44px;
+    }
+    .cta-contact-block { margin-bottom:40px; }
+    .cta-phone {
+      font-family:'Cormorant Garamond',serif;
+      font-size:clamp(28px,4vw,48px); font-weight:400;
+      color:var(--amber-lt); text-decoration:none; display:block;
+      margin-bottom:8px; transition:color .3s;
+    }
+    .cta-phone:hover { color:var(--cream); }
+    .cta-email {
+      font-size:14px; font-weight:300; color:rgba(255,255,255,0.4);
+      text-decoration:none; display:block; transition:color .3s;
+    }
+    .cta-email:hover { color:rgba(255,255,255,0.8); }
+    .cta-divider {
+      width:48px; height:1px;
+      background:linear-gradient(to right, transparent, var(--amber), transparent);
+      margin:32px auto;
+    }
+    .cta-credit {
+      font-size:11px; font-weight:500; letter-spacing:0.18em;
+      text-transform:uppercase; color:rgba(255,255,255,0.25);
+    }
+    .cta-credit strong { color:var(--amber-lt); }
+
+    /* ── FOOTER ── */
+    footer {
+      background:var(--espresso);
+      border-top:1px solid rgba(196,145,74,0.1);
+      padding:28px 64px;
+      display:flex; justify-content:space-between; align-items:center;
+      flex-wrap:wrap; gap:12px;
+    }
+    .footer-logo {
+      font-family:'Cormorant Garamond',serif;
+      font-size:20px; font-weight:300; font-style:italic; color:var(--cream);
+    }
+    .footer-logo span { color:var(--amber-lt); }
+    .footer-copy { font-size:11px; color:rgba(255,255,255,0.2); }
+    .footer-made { font-size:11px; color:rgba(255,255,255,0.2); }
+    .footer-made strong { color:var(--amber-lt); }
+
+    /* ── ANIMATIONS ── */
+    .reveal {
+      opacity:0; transform:translateY(28px);
+      transition:opacity .8s cubic-bezier(0.16,1,0.3,1), transform .8s cubic-bezier(0.16,1,0.3,1);
+    }
+    .reveal.visible { opacity:1; transform:translateY(0); }
+    .d1{transition-delay:.1s} .d2{transition-delay:.2s} .d3{transition-delay:.3s}
+
+    @keyframes slideRight { from{opacity:0;transform:translateX(-28px)} to{opacity:1;transform:translateX(0)} }
+    @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+    @keyframes scrollPulse { 0%,100%{opacity:.4} 50%{opacity:1} }
+    @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:960px) {
+      .demo-topbar { padding:10px 20px; }
+      nav { padding:18px 24px; grid-template-columns:1fr auto; }
+      .nav-links-left, .nav-links-right { display:none; }
+      .hero-content { left:24px; bottom:48px; }
+      .hero-scroll { display:none; }
+      .vision-note { padding:20px 24px; flex-direction:column; gap:12px; }
+      #intro { padding:80px 24px; }
+      .intro-grid { grid-template-columns:1fr; gap:48px; }
+      .intro-right { height:360px; }
+      .rhythm-grid { grid-template-columns:1fr; }
+      .rhythm-panel { border-right:none; border-bottom:1px solid var(--border); padding:60px 24px; }
+      #menu { padding:80px 24px; }
+      .menu-inner { grid-template-columns:1fr; gap:48px; }
+      .menu-right-img { height:280px; }
+      #gallery { padding:80px 24px; }
+      .gallery-grid { grid-template-columns:repeat(6,1fr); }
+      .gc-1 { grid-column:1/4; }
+      .gc-2 { grid-column:4/7; }
+      .gc-3 { grid-column:1/4; }
+      .gc-4 { grid-column:4/7; }
+      .gc-5 { display:none; }
+      .contact-split { grid-template-columns:1fr; }
+      .contact-info-side { padding:60px 24px; }
+      #cta { padding:80px 24px; }
+      footer { padding:24px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- DEMO TOPBAR -->
+<div class="demo-topbar">
+  <div class="demo-topbar-left">
+    <div class="demo-dot"></div>
+    <span class="demo-topbar-text"><strong>SCHITA</strong> — REALIZATA DE FIVESTARlabs </span>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-links-left">
+    <span>Acasa</span>
+    <span>Meniu</span>
+  </div>
+  <div class="nav-logo">La <span>Kaffa</span></div>
+  <div class="nav-links-right">
+    <span>Galerie</span>
+    <span>Contact</span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-content">
+    <span class="hero-label">Breakfast & Brunch · Satu Mare</span>
+    <h1 class="hero-title">
+      La<br/><em>Kaffa.</em>
+    </h1>
+    <span class="hero-address">Piata Libertatii 14A · Satu Mare</span>
+  </div>
+  <div class="hero-scroll">
+    <span>Descopera</span>
+    <div class="hero-scroll-line"></div>
+  </div>
+</section>
+
+<!-- VISION NOTE: HERO -->
+<div class="vision-note">
+  <div class="vision-note-icon">①</div>
+  <div>
+    <div class="vision-note-label">Pagina Principala — Hero</div>
+    <div class="vision-note-text">
+      Imaginea de fundal va fi fotografia fie din interiorul locatiei fizice, fie imaginea gasita implicit pe pagina de Facebook. Titlul este pozitionat jos-stanga, in stil editorial, foarte asemanator unei reviste. Navigatia este transparenta si discreta, ceea ce inseamna ca nu concureaza cu imaginea.
+    </div>
+  </div>
+</div>
+
+<!-- MARQUEE -->
+<div class="marquee-strip">
+  <div class="marquee-track">
+    <span>Coffee</span><span class="dot">·</span>
+    <span>Bites</span><span class="dot">·</span>
+    <span>Vibes</span><span class="dot">·</span>
+    <span>Satu Mare</span><span class="dot">·</span>
+    <span>Coffee</span><span class="dot">·</span>
+    <span>Bites</span><span class="dot">·</span>
+    <span>Vibes</span><span class="dot">·</span>
+    <span>Satu Mare</span><span class="dot">·</span>
+    <span>Coffee</span><span class="dot">·</span>
+    <span>Bites</span><span class="dot">·</span>
+    <span>Vibes</span><span class="dot">·</span>
+    <span>Satu Mare</span><span class="dot">·</span>
+  </div>
+</div>
+
+<!-- INTRO -->
+<section id="intro">
+  <div class="intro-grid">
+    <div class="reveal">
+      <div class="section-label">
+        <span class="section-label-line"></span>
+        <span class="section-label-text">Povestea Noastra</span>
+      </div>
+      <h2 class="section-title-light">Un loc unde fiecare<br/>ceasca spune<br/><em>o poveste.</em></h2>
+      <p class="intro-body">La Kaffa s-a nascut dintr-o dragoste sincera pentru cafea buna, mancare frumoasa si oameni cu energie pozitiva. Nu suntem doar un loc unde bei cafea — suntem locul unde incepe ziua ta, unde se nasc conversatiile bune si unde vibes-urile se simt din primul pas.</p>
+      <div class="intro-highlight">
+        <p>"Am construit acest spatiu cu grija pentru fiecare detaliu — de la copacul de maslin pana la ceascuta cu logo-ul nostru gravat. Vrem ca fiecare vizita sa fie o experienta, nu doar o cafea."</p>
+      </div>
+    </div>
+    <div class="intro-right reveal d2">
+      <div class="intro-img-main"></div>
+      <div class="intro-img-accent">
+        <div class="intro-img-accent-placeholder">Fotografie<br/>Interior / Produs</div>
+      </div>
+      <div class="intro-tag">Est. Satu Mare</div>
+    </div>
+  </div>
+</section>
+
+<!-- VISION NOTE: INTRO -->
+<div class="vision-note">
+  <div class="vision-note-icon">②</div>
+  <div>
+    <div class="vision-note-label">Sectiunea Despre Noi</div>
+    <div class="vision-note-text">
+      Doua coloane: coloana din stanga contine textul vostru de prezentare (il completati voi sau il scriem impreuna), iar cea din dreapta un colaj asimetric cu doua fotografii reale din locatie sau din produse.
+    </div>
+  </div>
+</div>
+
+<!-- RHYTHM -->
+<section id="rhythm">
+  <div class="rhythm-grid">
+    <div class="rhythm-panel reveal">
+      <div class="rhythm-bg-num">01</div>
+      <div class="rhythm-time">08:00 — 12:00</div>
+      <h3 class="rhythm-title">Dimineata<br/>perfecta</h3>
+      <p class="rhythm-desc">Incepe ziua cu un espresso sau un matcha latte. Croissante proaspete, mic dejun complet, smoothie-uri colorate.</p>
+    </div>
+    <div class="rhythm-panel reveal d1">
+      <div class="rhythm-bg-num">02</div>
+      <div class="rhythm-time">12:00 — 17:00</div>
+      <h3 class="rhythm-title">Brunch &<br/>relaxare</h3>
+      <p class="rhythm-desc">Bruschette, salate, bites delicioase. Pranzul care nu se grabeste nicaieri.</p>
+    </div>
+    <div class="rhythm-panel reveal d2">
+      <div class="rhythm-bg-num">03</div>
+      <div class="rhythm-time">17:00 — 23:00</div>
+      <h3 class="rhythm-title">Cocktailuri &<br/>vibes</h3>
+      <p class="rhythm-desc">Cand soarele apune, La Kaffa se transforma. Cocktailuri fresh, sampanie, muzica buna.</p>
+    </div>
+  </div>
+</section>
+
+<!-- VISION NOTE: RHYTHM -->
+<div class="vision-note">
+  <div class="vision-note-icon">③</div>
+  <div>
+    <div class="vision-note-label">Sectiunea Ritmul Zilei</div>
+    <div class="vision-note-text">
+      Am conceput aceasta sectiune si consider ca s-ar potrivii din pricina faptului ca reflecta faptul ca locatia voastra nu e doar o cafenea, ci un spatiu care evolueaza pe parcursul zilei, ceva de genul: Trei momente, trei caractere diferite. In versiunea finala, fiecare panel va lega direct catre sectiunea corespunzatoare din pagina de meniu.
+    </div>
+  </div>
+</div>
+
+<!-- MENU TEASER -->
+<section id="menu">
+  <div class="menu-inner">
+    <div class="reveal">
+      <div class="section-label">
+        <span class="section-label-line"></span>
+        <span class="section-label-text">Meniu</span>
+      </div>
+      <h2 class="section-title-dark">Tot ce ai nevoie,<br/>intr-un singur<br/><em>loc.</em></h2>
+      <div class="menu-categories">
+        <div class="menu-cat-row"><span class="menu-cat-name">Cafea & Bauturi Calde</span><span class="menu-cat-arrow">→</span></div>
+        <div class="menu-cat-row"><span class="menu-cat-name">Mic Dejun & Brunch</span><span class="menu-cat-arrow">→</span></div>
+        <div class="menu-cat-row"><span class="menu-cat-name">Bites & Snacks</span><span class="menu-cat-arrow">→</span></div>
+        <div class="menu-cat-row"><span class="menu-cat-name">Cocktailuri & Bauturi</span><span class="menu-cat-arrow">→</span></div>
+      </div>
+      <div class="menu-sample">
+        <div class="menu-sample-title">Exemplu — Cafea Specialty</div>
+        <div class="menu-item-row">
+          <div><div class="menu-item-name">Flat White</div><div class="menu-item-desc">Espresso dublu cu lapte texturat fin</div></div>
+          <div class="menu-item-price">15 lei</div>
+        </div>
+        <div class="menu-item-row">
+          <div><div class="menu-item-name">Matcha Latte</div><div class="menu-item-desc">Matcha japoneza premium, lapte de ovaz</div></div>
+          <div class="menu-item-price">22 lei</div>
+        </div>
+        <div class="menu-item-row">
+          <div><div class="menu-item-name">Aperol Spritz</div><div class="menu-item-desc">Aperol, prosecco, portocala, gheata</div></div>
+          <div class="menu-item-price">35 lei</div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal d2">
+      <div class="menu-right-img">
+        <div class="menu-right-label">Sezonier & Proaspat</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VISION NOTE: MENU -->
+<div class="vision-note">
+  <div class="vision-note-icon">④</div>
+  <div>
+    <div class="vision-note-label">Pagina de Meniu — Separata</div>
+    <div class="vision-note-text">
+      In versiunea finala, meniul va fi o pagina dedicata cu toate categoriile detaliate, descrieri complete si preturi. Navigatia se actualizeaza pe masura ce scrollezi. Fiecare categorie are propria fotografie. Meniul poate fi actualizat oricand de catre noi prin simpla modificare a fisierului. (In cazul in care sunt necesare modificari intr-o cantitate mai crescuta, atunci modificarea se va face contracost, in functie de complexitatea modificarilor necesare, respectiv orele de lucru aferente acestora.)
+    </div>
+  </div>
+</div>
+
+<!-- GALLERY TEASER -->
+<section id="gallery">
+  <div class="gallery-header reveal">
+    <div>
+      <div class="section-label"><span class="section-label-line"></span><span class="section-label-text">Galerie</span></div>
+      <h2 class="section-title-light">Momente<br/><em>La Kaffa.</em></h2>
+    </div>
+    <p style="font-size:13px;font-weight:300;color:var(--muted);max-width:200px;text-align:right;">Fotografiile voastre reale vor completa aceasta galerie.</p>
+  </div>
+  <div class="gallery-grid">
+    <div class="gallery-cell gc-1 reveal"><div class="gallery-cell-placeholder">Foto Interior<br/>sau Produs</div></div>
+    <div class="gallery-cell gc-2 reveal d1"><div class="gallery-cell-placeholder">Foto Cafea</div></div>
+    <div class="gallery-cell gc-3 reveal d2"><div class="gallery-cell-placeholder">Foto Cocktail</div></div>
+    <div class="gallery-cell gc-4 reveal d1"><div class="gallery-cell-placeholder">Foto Brunch</div></div>
+    <div class="gallery-cell gc-5 reveal d2"><div class="gallery-cell-placeholder">Detaliu</div></div>
+  </div>
+  <p class="gallery-note reveal">Galeria finala va include fotografii reale din locatie, produse si momente din comunitate (#lakaffa).</p>
+</section>
+
+<!-- VISION NOTE: GALLERY -->
+<div class="vision-note">
+  <div class="vision-note-icon">⑤</div>
+  <div>
+    <div class="vision-note-label">Pagina Galerie & Comunitate</div>
+    <div class="vision-note-text">
+      O pagina dedicata cu layout de tip "masonry" continand fotografii de diferite dimensiuni aranjate natural, ca un fel de moodboard. Sub galeria principala, o sectiune "Comunitatea Noastra" cu fotografii de la clienti taguiate cu #lakaffa (sau @lakaffa in cazul story-urilor) pe Instagram. Aceasta sectiune poate dovedii concret ca nu sunteti decat un local care vinde cafea sau gustari, ci chiar si comuniune. 
+    </div>
+  </div>
+</div>
+
+<!-- CONTACT TEASER -->
+<section id="contact-teaser">
+  <div class="contact-split">
+    <div class="contact-info-side reveal">
+      <div>
+        <div class="section-label"><span class="section-label-line"></span><span class="section-label-text">Contact & Locatie</span></div>
+        <h2 class="section-title-light">Ne gasesti in<br/>inima <em>orasului.</em></h2>
+      </div>
+      <div>
+        <div class="contact-detail-label">Adresa</div>
+        <div class="contact-detail-value">Piata Libertatii 14A, Satu Mare</div>
+      </div>
+      <div>
+        <div class="contact-detail-label">Telefon</div>
+        <a href="tel:0770444400" class="contact-phone">0770 444 400</a>
+      </div>
+      <div>
+        <div class="contact-detail-label">Program</div>
+        <div class="contact-detail-value" style="font-size:16px;">Zilnic · 08:00 — 23:00</div>
+      </div>
+      <div>
+        <div class="contact-detail-label">Social Media</div>
+        <div style="display:flex;gap:14px;margin-top:4px;">
+          <a href="https://www.instagram.com/la.kaffa" target="_blank" style="font-size:13px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--brown);text-decoration:none;border-bottom:1px solid var(--border);padding-bottom:2px;">Instagram</a>
+          <a href="#" target="_blank" style="font-size:13px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--brown);text-decoration:none;border-bottom:1px solid var(--border);padding-bottom:2px;">Facebook</a>
+        </div>
+      </div>
+    </div>
+    <div class="contact-map-side">
+      <iframe
+        src="https://maps.google.com/maps?q=Piata+Libertatii+14A,+Satu+Mare,+Romania&output=embed"
+        allowfullscreen loading="lazy" title="La Kaffa">
+      </iframe>
+    </div>
+  </div>
+</section>
+
+<!-- VISION NOTE: CONTACT -->
+<div class="vision-note">
+  <div class="vision-note-icon">⑥</div>
+  <div>
+    <div class="vision-note-label">Pagina de Contact</div>
+    <div class="vision-note-text">
+      Ecran impartit in doua (daca site-ul este accesat de pe desktop) stanga cu toate datele de contact, dreapta cu Google Maps integrat. Sub harta, programul zilnic vizualizat ca o bara de timp eleganta. In ceea ce priveste datele de contact, acestea sunt "accesibile", de exemplu: daca o persoana care este pe site-ul web apasa pe numarul de telefon, va avea un pop-up cu "Suna la [numar telefon]" intrucat aceasta sa nu mai fie nevoita sa copieze de manual nr. de telefon, respectiv sa dea paste in aplicatia de telefonie. 
+    </div>
+  </div>
+</div>
+
+<!-- FINAL CTA -->
+<section id="cta">
+  <div class="cta-inner reveal">
+    <div class="section-label" style="justify-content:center;margin-bottom:20px;">
+      <span class="section-label-line"></span>
+      <span class="section-label-text">Urmatorul Pas</span>
+      <span class="section-label-line"></span>
+    </div>
+    <h2 class="cta-title">Va place ce<br/>ati <em>vazut?</em></h2>
+    <p class="cta-sub">Aceasta este doar schita, site-ul final va fi mai amplu si fiecare sectiune va fi facuta cap coada, in conformitate cu afacerea voastra. :) </p>
+    <div class="cta-contact-block">
+      <a href="tel:0040754514277" class="cta-phone">0754 514 277</a>
+      <a href="mailto:business.fivestarlabs@gmail.com" class="cta-email">business.fivestarlabs@gmail.com</a>
+    </div>
+    <div class="cta-divider"></div>
+    <p class="cta-credit">Schita realizata de <strong>FivestarLabs</strong> · Agentie Web · Satu Mare</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">La <span>Kaffa</span></div>
+  <span class="footer-copy">Schita realizata de FivestarLabs · 2025</span>
+  <span class="footer-made">Website by <strong>FivestarLabs</strong></span>
+</footer>
+
+<script>
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -20px 0px' });
+  reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
